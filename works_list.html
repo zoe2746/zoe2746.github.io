@@ -43,6 +43,45 @@
                 transform: translateX(-50%);
             }
         }
+        /* Mobile work cards: fixed height, images use remaining space */
+        @media (max-width: 767px) {
+            .works-list > .group {
+                height: 80vh;
+            }
+
+            .works-list > .group > .relative,
+            .works-list > .group .grid {
+                height: 100%;
+                min-height: 0;
+            }
+
+            .works-list > .group .grid {
+                grid-template-rows: auto minmax(0, 1fr);
+            }
+
+            .works-list > .group .grid > :last-child {
+                min-height: 0;
+                min-width: 0;
+                height: 100%;
+                align-items: center;
+            }
+
+            .works-list > .group .grid > :last-child > a,
+            .works-list > .group .grid > :last-child > .relative {
+                width: 100%;
+                height: 100%;
+                min-height: 0;
+                max-height: 100%;
+            }
+
+            .works-list > .group .grid > :last-child img {
+                width: 100%;
+                height: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+        }
+
     </style>
 
     <meta property="og:title" content="Chen-Hsuan Hsu — Works" />
@@ -186,7 +225,7 @@
     </section>
 
     <!--WORKS-->
-    <section class="p-4 grid grid-cols-1 gap-10 lg:px-40 mt-4">
+    <section class="works-list p-4 grid grid-cols-1 gap-10 lg:px-40 mt-4">
 
         <!-- SOLLY -->
         <div class="group relative rounded-3xl border-2 border-[#bba278]
