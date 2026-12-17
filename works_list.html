@@ -43,10 +43,31 @@
                 transform: translateX(-50%);
             }
         }
-        /* Mobile work cards: fixed height, images use remaining space */
+        /* Leave a glimpse of the adjacent projects on mobile. */
         @media (max-width: 767px) {
+            .works-list.grid {
+                grid-template-columns: none;
+                grid-auto-flow: column;
+                grid-auto-columns: 100%;
+                gap: 0.75rem;
+                padding-inline: 2rem;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                overscroll-behavior-x: contain;
+                scrollbar-width: none;
+            }
+
+            .works-list::-webkit-scrollbar {
+                display: none;
+            }
+
             .works-list > .group {
-                height: 80vh;
+                order: var(--card-order, 0);
+                scroll-snap-align: center;
+                scroll-snap-stop: always;
+                min-width: 0;
+                height: clamp(36rem, 80svh, 46rem);
+                padding: 3.25rem clamp(1rem, 5vw, 2rem) 1.5rem;
             }
 
             .works-list > .group > .relative,
@@ -56,6 +77,7 @@
             }
 
             .works-list > .group .grid {
+                gap: 1rem;
                 grid-template-rows: auto minmax(0, 1fr);
             }
 
@@ -526,9 +548,55 @@
     </section>
 
 
+    <script>
+        const worksList = document.querySelector('.works-list');
+        const cards = Array.from(worksList.children);
+        const mobileLayout = matchMedia('(max-width: 767px)');
+        const middle = Math.floor(cards.length / 2);
+        let currentCard = 0;
+
+        // Keep two projects on each side without duplicating links or slides.
+        function centerProject(index) {
+            currentCard = index;
+            cards.forEach((card, i) => {
+                card.style.setProperty('--card-order', (i - index + middle + cards.length) % cards.length);
+            });
+            const card = cards[index];
+            const offset = card.getBoundingClientRect().left - worksList.getBoundingClientRect().left;
+            worksList.scrollLeft += offset - (worksList.clientWidth - card.offsetWidth) / 2;
+        }
+
+        function settleProjects() {
+            if (!mobileLayout.matches) return;
+            const center = worksList.getBoundingClientRect().left + worksList.clientWidth / 2;
+            const index = cards.findIndex(card => {
+                const rect = card.getBoundingClientRect();
+                return Math.abs(rect.left + rect.width / 2 - center) < 2;
+            });
+            if (index >= 0 && index !== currentCard) centerProject(index);
+        }
+
+        if ('onscrollend' in worksList) {
+            worksList.addEventListener('scrollend', settleProjects);
+        } else {
+            let settleTimer;
+            worksList.addEventListener('scroll', () => {
+                clearTimeout(settleTimer);
+                settleTimer = setTimeout(settleProjects, 100);
+            });
+        }
+
+        function setupProjects() {
+            if (mobileLayout.matches) centerProject(currentCard);
+        }
+        mobileLayout.addEventListener('change', setupProjects);
+        window.addEventListener('load', setupProjects);
+        setupProjects();
+    </script>
+
     <!-- FOOTER -->
     <!-- FOOTER START -->
-    <div class="p-4 text-[#3a3a3a] font-bold text-center text-sm md:text-l">
+    <div class="p-4 pt-0 text-[#3a3a3a] font-bold text-center text-sm md:text-l">
         <div class="flex items-center justify-center gap-1">
 
             <a href="https://www.linkedin.com/in/zoe2746/"
